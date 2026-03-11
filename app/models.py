@@ -39,6 +39,8 @@ class Patinete(Base):
         default=EstadoPatinete.disponible,
         nullable=False
     )
+    puntuacion_usuario = Column(Float, nullable=True)
+
 
     zona_id = Column(Integer, ForeignKey("zonas.id"), nullable=False)
 
