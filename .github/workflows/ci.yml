@@ -1,0 +1,55 @@
+name: CI ScooterFlow
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+
+  tests:
+
+    runs-on: ubuntu-latest
+
+    services:
+
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: scooter
+          POSTGRES_PASSWORD: scooter
+          POSTGRES_DB: scooterflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U scooter -d scooterflow"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DATABASE_URL: postgresql+psycopg2://scooter:scooter@localhost:5432/scooterflow
+      PYTHONPATH: .
+
+    steps:
+
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: |
+          pip install -r requirements.txt
+
+      - name: Ejecutar migraciones
+        run: |
+          alembic upgrade head
+
+      - name: Ejecutar tests
+        run: |
+          pytest
